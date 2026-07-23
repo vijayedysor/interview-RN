@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>React Native Senior/Lead — 200 Interview Questions &amp; Answers</title>
+<style>
+  :root{
+    --bg: #0d1117;
+    --panel: #11161d;
+    --panel-2: #161c25;
+    --line: #232b36;
+    --text: #d7dee6;
+    --muted: #8590a1;
+    --accent: #ffff;   /* terminal green */
+    --accent-2: #ffff; /* amber */
+    --accent-3: ##ffff; /* blue */
+    --mono: "SFMono-Regular", "JetBrains Mono", Consolas, "Liberation Mono", Menlo, monospace;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    line-height:1.55;
+  }
+  /* ===== Top bar ===== */
+  .topbar{
+    position:sticky; top:0; z-index:50;
+    background:rgba(13,17,23,0.92);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+    padding:14px 20px;
+    display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+  }
+  .prompt{
+    font-family:var(--mono);
+    color:var(--accent);
+    font-size:14px;
+    white-space:nowrap;
+  }
+  .prompt .cursor{
+    display:inline-block; width:8px; height:16px; background:var(--accent);
+    margin-left:2px; vertical-align:-3px;
+    animation:blink 1.1s steps(1) infinite;
+  }
+  @keyframes blink{50%{opacity:0;}}
+  #search{
+    flex:1; min-width:180px;
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    color:var(--text);
+    font-family:var(--mono);
+    font-size:13px;
+    padding:9px 12px;
+    border-radius:6px;
+    outline:none;
+  }
+  #search:focus{border-color:var(--accent);}
+  .counter{font-family:var(--mono); font-size:12px; color:var(--muted); white-space:nowrap;}
+
+  /* ===== Layout ===== */
+  .wrap{display:flex; max-width:1400px; margin:0 auto;}
+  nav.toc{
+    width:260px; flex:none;
+    position:sticky; top:57px;
+    align-self:flex-start;
+    height:calc(100vh - 57px);
+    overflow-y:auto;
+    padding:22px 14px 40px 20px;
+    border-right:1px solid var(--line);
+  }
+  nav.toc a{
+    display:block;
+    color:var(--muted);
+    text-decoration:none;
+    font-size:12.5px;
+    font-family:var(--mono);
+    padding:5px 8px;
+    border-radius:5px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  nav.toc a:hover{color:var(--text); background:var(--panel-2);}
+  nav.toc .tnum{color:var(--accent-3); margin-right:6px;}
+
+  main{flex:1; min-width:0; padding:36px 40px 100px;}
+
+  .hero{
+    padding:10px 0 40px;
+    border-bottom:1px solid var(--line);
+    margin-bottom:36px;
+  }
+  .hero .eyebrow{
+    font-family:var(--mono); color:var(--accent-2); font-size:13px;
+    letter-spacing:.06em; text-transform:uppercase;
+  }
+  .hero h1{
+    font-size:clamp(28px,4vw,42px);
+    margin:10px 0 14px;
+    font-weight:700;
+    letter-spacing:-0.01em;
+  }
+  .hero h1 span{color:var(--accent);}
+  .hero p{color:var(--muted); max-width:680px; font-size:15px;}
+  .stat-row{display:flex; gap:28px; margin-top:22px; flex-wrap:wrap;}
+  .stat{font-family:var(--mono);}
+  .stat b{font-size:22px; color:var(--accent-3); display:block;}
+  .stat span{font-size:11.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em;}
+
+  section.qsection{margin-bottom:46px; scroll-margin-top:70px;}
+  section.qsection h2{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--accent);
+    display:flex; align-items:center; gap:10px;
+    margin-bottom:18px;
+  }
+  section.qsection h2::after{
+    content:""; flex:1; height:1px; background:var(--line);
+  }
+
+  .qa{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:8px;
+    margin-bottom:10px;
+    overflow:hidden;
+  }
+  .qa.hidden{display:none;}
+  .q{
+    display:flex; gap:12px; align-items:flex-start;
+    padding:14px 16px;
+    cursor:pointer;
+    user-select:none;
+  }
+  .q .idx{
+    font-family:var(--mono); color:var(--accent-2); font-size:13px;
+    flex:none; width:34px; padding-top:1px;
+  }
+  .q .qtext{font-weight:600; font-size:14.5px; color:#eef2f6;}
+  .q .chev{
+    margin-left:auto; color:var(--muted); font-family:var(--mono);
+    transition:transform .15s ease; flex:none;
+  }
+  .qa.open .chev{transform:rotate(90deg); color:var(--accent);}
+  .a{
+    display:none;
+    padding:0 16px 18px 62px;
+    color:var(--text);
+    font-size:14px;
+    border-top:1px solid var(--line);
+    background:var(--panel-2);
+  }
+  .a p{margin:12px 0 0;}
+  .a code, .qtext code{
+    font-family:var(--mono); background:#1c2430; color:var(--accent-3);
+    padding:1px 5px; border-radius:4px; font-size:12.5px;
+  }
+  .qa.open .a{display:block;}
+  mark{background:rgba(232,176,75,0.35); color:inherit; border-radius:3px;}
+
+  .backtotop{
+    position:fixed; bottom:24px; right:24px;
+    background:var(--panel); border:1px solid var(--line);
+    color:var(--accent); font-family:var(--mono); font-size:12px;
+    padding:10px 14px; border-radius:20px; cursor:pointer;
+    box-shadow:0 6px 20px rgba(0,0,0,0.4);
+  }
+  @media (max-width:900px){
+    nav.toc{display:none;}
+    main{padding:28px 18px 100px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="prompt">rn@interview:~$ grep -r "senior"<span class="cursor"></span></div>
+  <input id="search" type="text" placeholder="Filter all 201 questions… (e.g. 'thread', 'hermes', 'flatlist')" oninput="filterQs()">
+  <div class="counter" id="counter">201 / 201 shown</div>
+</div>
+
+<div class="wrap">
+  <nav class="toc" id="toc"></nav>
+
+  <main>
+    <div class="hero">
+      <div class="eyebrow">// senior &amp; lead mobile engineering</div>
+      <h1>React Native Interview <span>Field Guide</span></h1>
+      <p>A complete answer key to 201 senior/lead-level React Native questions — New Architecture internals, threading, performance, native modules, security, CI/CD, testing, and the current AI tooling landscape. Click any question to expand its answer, or filter by keyword above.</p>
+      <div class="stat-row">
+        <div class="stat"><b>201</b><span>questions</span></div>
+        <div class="stat"><b>27</b><span>sections</span></div>
+        <div class="stat"><b>New Arch</b><span>Fabric · JSI · TurboModules</span></div>
+      </div>
+    </div>
+
+    <div id="content"></div>
+  </main>
+</div>
+
+<div class="backtotop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ top</div>
+
+<script>
+/* ============ DATA ============
+   Each section: { title, items: [ [question, answerHTML], ... ] } */
+const DATA = [
+{title:"React Native New Architecture", items:[
+["What is React Native Fabric? Explain it in depth.","Fabric is the New Architecture's rendering system, replacing the old asynchronous, JSON-serializing bridge-based renderer. It builds a C++ Shadow Tree that both JS and native platforms can read/write synchronously through JSI, enabling synchronous layout measurement, prioritized/interruptible updates aligned with React's concurrent features, and direct host view manipulation without bridge serialization overhead. Fabric shares a single C++ core across iOS and Android, so layout and diffing logic isn't duplicated per platform."],
+["How does React Native Fabric work internally?","React renders into React elements → Fiber tree; Fabric mirrors committed Fiber output into an immutable C++ Shadow Tree. Each commit produces a new Shadow Tree via structural sharing (copy-on-write), Yoga computes layout on it off the JS thread, and the Mounting layer diffs old vs new trees to generate a minimal set of native view mutation instructions, which are applied on the main thread. Because the Shadow Tree is accessible via JSI, native code can query layout synchronously (e.g., for measuring before paint), unlike the old bridge which required async round trips. <br/> <br/> Hindi--> Fabric React Native का नया Rendering System है। पहले JavaScript और Native के बीच Bridge होता था, जिससे हर काम के लिए मैसेज भेजना पड़ता था। Fabric में JSI की मदद से दोनों सीधे बात करते हैं, इसलिए Performance बेहतर होती है। Fabric पहले UI की एक Shadow Tree बनाता है, Yoga उसमें Layout निकालता है, फिर पुराने और नए UI की तुलना करके सिर्फ बदले हुए हिस्से को Native Screen पर अपडेट करता है। इसलिए Rendering तेज़ होती है और Animations ज्यादा Smooth चलती हैं।"],
+["Explain the complete rendering pipeline in Fabric.","1) JS renders components, React reconciles and produces Fiber updates.<br/> 2) Fabric's renderer creates ShadowNodes representing each host component, forming a Shadow Tree. <br/> 3) Yoga runs flexbox layout on the Shadow Tree to compute frames.<br/>  4) The tree is committed immutably; a diffing algorithm compares it to the previous committed tree.<br/> 5) A list of mutation instructions (insert/remove/update/create) is generated and dispatched to the Mounting Layer. <br/> 6) The Mounting Layer applies these directly to native UIViews/Views on the main thread, optionally batched and prioritized by React's scheduler/concurrent features."],
+["What is the difference between the Legacy Architecture and the New Architecture?","Legacy Architecture: Bridge-based, async, JSON-serialized messages between JS and native, separate JS/Shadow/UI threads communicating in batches, no synchronous native calls, native modules loaded eagerly. New Architecture: JSI enables direct synchronous JS↔C++↔native calls without serialization, TurboModules lazy-load native modules, Fabric replaces the old UIManager with a shared C++ renderer, and Codegen generates type-safe bindings from JS specs, removing runtime reflection and improving startup and interop performance."],
+["What is JSI? How does it remove the Bridge?","JSI (JavaScript Interface) is a lightweight C++ API that lets JS engines (Hermes, JSC, V8) hold direct references to native C++ objects/functions (HostObjects) and call them synchronously, in the same way JS calls native functions in browsers. Instead of marshaling data into JSON and passing it across an async bridge queue, JSI exposes native functionality as JS-callable objects backed by C++, eliminating serialization cost and enabling synchronous, type-safe calls plus shared memory for things like ArrayBuffers. <br/> <br/> JSI (JavaScript Interface) एक Direct Communication Layer है जो JavaScript और Native C++ Code के बीच Bridge को हटा देता है। पहले हर Data JSON में बदलकर Bridge के जरिए भेजा जाता था, जिससे Delay होता था। JSI में JavaScript सीधे Native Functions को Synchronously Call कर सकती है, इसलिए Serialization का Overhead खत्म हो जाता है और App की Performance, Animation और Startup Time बेहतर हो जाते हैं।"],
+["What are TurboModules? How do they work?","TurboModules are the New Architecture's replacement for NativeModules. They're lazily instantiated only when first accessed (unlike the old bridge which loaded all modules at startup), and they're accessed via JSI as HostObjects, so JS can call native methods synchronously or asynchronously without JSON serialization. Their interfaces are defined via TypeScript/Flow specs and turned into strongly-typed native bindings using Codegen, catching type mismatches at build time.<br/> <br/> **TurboModules, React Native की New Architecture में NativeModules का नया Version हैं। पहले App Start होते ही सभी Native Modules Load हो जाते थे, जिससे Startup Time और Memory Usage बढ़ जाती थी। TurboModules Lazy Loading का इस्तेमाल करते हैं, यानी जिस Module की जरूरत होती है वही पहली बार Access होने पर Load होता है। ये JSI के जरिए JavaScript और Native Code के बीच सीधे Communication करते हैं, इसलिए Bridge और JSON Serialization की जरूरत नहीं पड़ती। इसके अलावा इनके Interfaces TypeScript/Flow Spec से Define होते हैं और Codegen Strongly Typed Native Bindings Generate करता है, जिससे Type Errors Build Time पर ही पकड़ में आ जाती हैं।"],
+["What is Codegen? Why is it required?","Codegen is a build-time tool that parses TypeScript/Flow type specifications for TurboModules and Fabric components and generates the native C++/Java/Objective-C boilerplate (interfaces, structs, prop types) needed to bind JS to native code. It's required because JSI itself is untyped/low-level; Codegen enforces a type-safe contract between JS and native, catches mismatches at compile time instead of runtime crashes, and removes hand-written bridging boilerplate.<br/> <br/> Codegen React Native New Architecture का Build-Time Tool है। हम पहले TypeScript या Flow में TurboModules या Fabric Components की Specification लिखते हैं। Codegen उस Specification को पढ़कर Android, iOS और C++ के लिए जरूरी Boilerplate Code अपने आप Generate कर देता है। इससे Developer को Manual Bridge Code नहीं लिखना पड़ता, Type Safety बनी रहती है और अगर JavaScript और Native के Types Match नहीं करते, तो Error Runtime पर नहीं बल्कि Build Time पर ही मिल जाती है।"],
+["What is Bridgeless Mode?","Bridgeless is the mode where the legacy Bridge object is removed entirely; JS communicates with native purely through JSI (TurboModules for modules, Fabric for UI), with no fallback bridge instance running at all. It reduces memory/startup overhead, removes the async message-queue bottleneck, and is a prerequisite for fully synchronous layout and native interop; as of recent RN versions it's the default when New Architecture is enabled."],
+["What is React Fiber and how does it work?","Fiber is React's reconciliation engine/data structure — a linked-list tree of units of work that lets rendering be split into interruptible chunks instead of one synchronous recursive pass. Each Fiber node represents a component instance and holds its type, props, state, and pointers to child/sibling/return fibers, allowing React to pause, resume, prioritize, or abort work (enabling concurrent features like startTransition), then commit the resulting effects list to the host tree in one synchronous phase."],
+["Explain the React Reconciliation process.","Reconciliation is the algorithm React uses to diff a new element tree against the previous one to compute minimal DOM/host-view mutations. It works in two phases: render/reconciliation (build the new Fiber work-in-progress tree, diff same-type elements by key, mark effects) which is interruptible, and commit (apply all effects) which is synchronous. Keys let React match list children across renders; type changes cause full unmount/remount instead of updates."],
+["What is the Shadow Tree?","The Shadow Tree is an off-main-thread, immutable tree of ShadowNodes (C++ objects) mirroring the rendered React component hierarchy, holding each node's props and computed layout metrics. It's used to compute layout via Yoga without touching real native views, and successive commits produce new immutable Shadow Trees via structural sharing so diffing and concurrent rendering are safe without locking the UI thread."],
+["How does Yoga calculate layouts?","Yoga is a cross-platform C implementation of Flexbox. Given a Shadow/Yoga node tree annotated with flex properties, it performs a layout pass (largely following the CSS Flexbox algorithm: measure intrinsic sizes, resolve flex-grow/shrink along the main axis, align along the cross axis, resolve percentages/aspect ratio) recursively, producing absolute x/y/width/height per node, which Fabric then applies to native views."],
+["How does Concurrent Rendering work in React Native?","Concurrent rendering lets React prepare multiple versions of the UI in memory and interrupt/abandon low-priority renders in favor of higher-priority ones (e.g., a user's tap should preempt a big list re-render). It's built on Fiber's interruptible work loop plus a priority-based scheduler; features like useTransition/startTransition mark updates as non-urgent so React can yield to the main thread between chunks of work, keeping the app responsive during expensive updates."]
+]},
+
+{title:"React Native Threads", items:[
+["How many threads are there in React Native?","Conceptually there are at least four: the JS thread, the Main/UI thread, the Shadow/Layout thread, and a Native Modules thread pool, plus in the New Architecture a dedicated JS Runtime thread and sometimes a separate Render thread. In practice the exact count is an implementation detail that varies by platform and architecture version, but the mental model of 'JS logic, native UI, layout, and native module work run on different threads' holds across both architectures."],
+["Explain the JavaScript Thread.","This is where your React/JS code, business logic, and the Hermes/JSC engine execute — component rendering, event handler logic, state updates, and API calls all run here. It's single-threaded, so any long synchronous JS computation blocks all JS execution (event handling, animations driven from JS, re-renders) until it finishes."],
+["Explain the Main (UI) Thread.","The platform's native UI thread (same one Android/iOS apps normally run their UI on) is responsible for actually rendering views, handling touch input dispatch, and running native animations. In the New Architecture, Fabric's Mounting Layer applies view mutations here; if this thread is blocked, the entire app UI freezes regardless of what JS is doing."],
+["Explain the Shadow Thread.","A background thread (in the legacy architecture, single-threaded Shadow Node manager; in Fabric, layout can happen on a background thread too) dedicated to running Yoga's flexbox layout calculations on the Shadow Tree, independent of the JS and main threads, so layout math doesn't block UI rendering or JS execution."],
+["Explain the Native Modules Thread.","Native module method calls that don't need to run synchronously (legacy bridge modules) are dispatched to a background thread pool so native work (e.g., file I/O, crypto) doesn't block the JS thread or the UI thread; TurboModules can additionally choose to run synchronously via JSI when appropriate."],
+["Explain the Render Thread in the New Architecture.","Fabric introduces a distinct thread (separate from the JS and UI threads) where diffing between Shadow Trees and layout computation can be scheduled, decoupling the potentially expensive tree-diff/layout work from both JS execution and the main thread that actually paints, improving pipeline parallelism."],
+["Which thread executes JavaScript?","The JS Thread (running the Hermes or JSC VM)."],
+["Which thread renders the UI?","The Main/UI thread applies the final native view mutations, though in Fabric the surrounding diff/mount preparation can happen off that thread first."],
+["Which thread calculates layouts?","The Shadow/layout thread, via Yoga, operating on the Shadow Tree."],
+["Which thread performs network requests?","Networking APIs (fetch/XHR) are implemented as native modules and executed off the JS thread on native networking threads/thread pools; only the JS-side promise resolution and callback logic runs back on the JS thread."],
+["Which thread executes native modules?","Legacy bridge modules run on a background Native Modules thread pool by default (unless marked to run on the main thread); TurboModules can run synchronously on the calling thread via JSI or asynchronously on a native thread, depending on the module's design."],
+["Which thread handles gestures?","Raw touch events are captured on the native Main thread first (UIKit/Android input dispatch), then routed to JS for handling; libraries like react-native-gesture-handler and Reanimated can process gesture recognition and even respond entirely on the native/UI thread to avoid JS-thread latency."],
+["Which thread runs animations?","JS-driven Animated API calculations run on the JS thread by default, but with `useNativeDriver: true` the animation frames are precomputed and executed on the native Main thread; Reanimated goes further and runs worklets on the UI thread directly, bypassing JS entirely per-frame."],
+["How does work move between threads?","Historically, the Bridge serialized batched JSON messages between threads/queues; the New Architecture replaces this with JSI, where JS holds direct references to C++ HostObjects and can invoke native functions synchronously without crossing a serialized message queue, while asynchronous work is still explicitly dispatched to the appropriate thread/queue and results are delivered via callbacks/promises."],
+["What operations can block the JavaScript Thread?","Long synchronous loops, large JSON parsing, heavy list re-renders without memoization, synchronous storage reads, expensive regex, and any CPU-bound computation done inline in render or event handlers can block the JS thread, freezing interactivity and animations that depend on JS."],
+["How do you avoid blocking the UI Thread?","Keep native mounting operations minimal per frame, avoid excessive layout thrashing, use `useNativeDriver`/Reanimated for animations so they don't need per-frame JS-thread round-trips, virtualize long lists (FlatList), and offload heavy computation to native modules, workers (e.g., react-native-worklets-core), or break work into chunks using InteractionManager/requestIdleCallback-like scheduling."]
+]},
+
+{title:"Performance", items:[
+["How do you optimize React Native performance?","Key levers: enable Hermes and the New Architecture; memoize components/values with React.memo, useMemo, useCallback to avoid unnecessary re-renders; virtualize lists with FlatList/FlashList tuned via windowing props; use useNativeDriver or Reanimated for animations; avoid inline function/object literals in hot render paths; lazy-load screens/heavy modules; profile with Flipper/Perf Monitor to find actual bottlenecks rather than guessing; and minimize bridge/JSI traffic by batching native calls."],
+["Explain useTransition().","`useTransition` returns `[isPending, startTransition]` and lets you mark a state update as non-urgent so React can render it in the background without blocking urgent updates (like text input), showing `isPending` while the transition is in flight. It's useful for filtering large lists or switching tabs where you want the UI to stay responsive during a big re-render."],
+["Explain startTransition().","The imperative form of the same concurrent feature: wrapping a state update in `startTransition(() => setState(...))` tells React this update can be interrupted/deprioritized in favor of more urgent updates, without needing the pending flag `useTransition` provides."],
+["Explain useDeferredValue().","Returns a deferred copy of a value that lags behind the real value during urgent updates, letting React render the expensive part of the UI (e.g., a filtered list based on a deferred search query) at lower priority while the input itself stays instantly responsive, converging once the browser/engine has spare cycles."],
+["Explain React.memo().","A higher-order component that memoizes a functional component's rendered output, skipping re-render if its props are shallowly equal to the previous render's props. It's a shield against unnecessary child re-renders caused by parent re-renders, but is ineffective if new object/function references are passed as props each render (hence pairing it with useMemo/useCallback)."],
+["Explain useMemo().","Memoizes the result of an expensive computation across renders, recomputing only when its dependency array changes, preventing redundant recalculation and, when the result is an object/array, providing referential stability that helps `React.memo`/dependency arrays downstream."],
+["Explain useCallback().","Memoizes a function reference across renders so it's not recreated on every render, which matters when the function is passed as a prop to a memoized child (avoiding breaking `React.memo`) or used in another hook's dependency array."],
+["Explain Suspense.","A component that lets you declaratively show a fallback UI while its children are 'suspended' waiting on something async (lazy-loaded code via `React.lazy`, or data-fetching libraries integrated with Suspense), coordinating loading states without manual boolean flags scattered through the tree."],
+["Explain Lazy Loading.","Deferring the loading/initialization of code, screens, or modules until they're actually needed (e.g., `React.lazy` + Suspense for screens, or dynamic `require`/`import()` for heavy libraries), reducing initial bundle parse/execution time and startup memory."],
+["Explain useOptimistic().","A React hook that lets you show an optimistic UI state immediately in response to a user action, before the async operation it represents has actually completed/confirmed, automatically reverting/reconciling once the real result comes back — useful for instant-feeling like/comment/send interactions."],
+["Explain useActionState().","A hook (evolution of `useFormState`) that manages state derived from running an async action function, returning the current state, a dispatch function to trigger the action, and a pending flag — centralizing the pattern of 'call async function, track loading, update state with result' that's common for form submissions."]
+]},
+
+{title:"React Hooks", items:[
+["Explain useState().","Declares a piece of local component state and a setter function; calling the setter schedules a re-render with the new value. Updates can be batched, and the functional updater form `setX(prev => ...)` should be used when the new state depends on the previous state to avoid stale-closure bugs."],
+["Explain useEffect().","Runs a side effect after render commits (and after paint on web, asynchronously on RN), optionally cleaning up before the next run or on unmount. It re-runs when any value in its dependency array changes; an empty array runs it once on mount, and omitting the array runs it after every render."],
+["Explain useContext().","Reads the current value of a Context from the nearest matching Provider above in the tree, re-rendering the consuming component whenever that Provider's value changes — useful for avoiding prop drilling for cross-cutting data like theme, auth, or locale."],
+["Explain useReducer().","An alternative to useState for more complex state logic: state transitions are expressed as `(state, action) => newState` reducer functions, dispatched via an action object, which centralizes state transition logic and scales better than many useState calls for interrelated state."],
+["Explain useRef().","Creates a mutable object (`{ current: value }`) that persists across renders without causing re-renders when mutated; commonly used to hold references to native component instances, timers, or any value you need to read/write imperatively outside the render cycle."],
+["Explain useMemo().","(See Performance section) Memoizes a computed value between renders based on dependency-array equality, avoiding expensive recomputation and providing stable references."],
+["Explain useCallback().","(See Performance section) Memoizes a function's identity across renders to avoid unnecessary child re-renders or effect re-runs caused by a new function reference each render."],
+["Explain useLayoutEffect().","Like useEffect, but fires synchronously after DOM/host mutations are applied and before the browser/UI paints, letting you read layout and synchronously re-render to avoid visual flicker — used sparingly since it blocks painting until it completes."],
+["Explain useImperativeHandle().","Used together with `forwardRef` to customize what a parent's ref actually exposes when it references a child component, letting you present a curated imperative API (e.g., `focus()`, `scrollToTop()`) instead of the raw DOM/native node."],
+["Explain useSyncExternalStore().","A hook designed for safely subscribing React components to external mutable stores (like Redux, or browser APIs) in a way that's compatible with concurrent rendering and avoids tearing — it takes a subscribe function and a snapshot getter, and React guarantees consistent reads even during concurrent renders."]
+]},
+
+{title:"FlatList", items:[
+["Explain FlatList vs ScrollView behind the scenes.","ScrollView renders all its children up front into native views regardless of visibility, which is fine for small, known-size content but expensive/memory-heavy for long or dynamic lists. FlatList wraps VirtualizedList, which only renders a 'window' of items near the viewport, recycling/removing off-screen items, trading some scroll-jump/complexity for drastically lower memory and initial render cost for large datasets."],
+["How does FlatList work internally?","FlatList is a thin API layer (keyExtractor, renderItem, item separators, headers/footers) over VirtualizedList, which manages a sliding window of rendered items based on scroll position and a configurable set of windowing parameters, updates the window as the user scrolls, and can optionally use `getItemLayout` to skip async measurement for fixed-size items."],
+["How does VirtualizedList work?","It tracks scroll offset and viewport size, computes which item indices fall within (and just outside, per windowSize) the visible area, renders only those, and un-mounts or defers items that scroll far enough away — using batching (`maxToRenderPerBatch`, `updateCellsBatchingPeriod`) to render new items incrementally rather than all at once."],
+["How does RecyclerView work on Android?","RecyclerView (Android's native list view) pools item views by view type and reuses (recycles) the same underlying view objects as the user scrolls, rebinding new data into them instead of inflating new views, minimizing GC pressure and layout inflation cost — React Native's FlatList doesn't use RecyclerView directly by default (it mounts/unmounts RN views), which is why libraries like FlashList exist to bring true native cell recycling to RN lists."],
+["How does UITableView/UICollectionView work on iOS?","Similarly, these use a reusable-cell pool (`dequeueReusableCell(withIdentifier:)`) where the OS returns an existing off-screen cell to be rebound with new content rather than creating a new one for each row, which is central to why native iOS lists scroll smoothly with large datasets."],
+["How does FlatList recycle cells?","Standard FlatList doesn't truly recycle native views the way UITableView/RecyclerView do — it mounts/unmounts RN component instances as they enter/exit the render window. This is a known limitation; FlashList (by Shopify) implements genuine cell recycling on top of RN to match native list performance."],
+["Why is FlatList memory efficient?","Because only a bounded window of items (visible + overscan defined by windowSize) exists as mounted components/native views at any time, memory usage stays roughly constant regardless of total list length, unlike ScrollView which mounts everything."],
+["Explain FlatList rendering windows.","The 'window' is the set of item indices currently rendered, defined as a multiple of viewport heights around the current scroll position (controlled by `windowSize`), plus an initial render batch (`initialNumToRender`) and incremental batches added as you scroll (`maxToRenderPerBatch`, throttled by `updateCellsBatchingPeriod`)."],
+["Explain initialNumToRender.","Number of items rendered synchronously in the very first render pass, before any scrolling — set it just high enough to fill roughly the initial viewport, since a larger number slows down the list's first paint/time-to-interactive."],
+["Explain maxToRenderPerBatch.","Caps how many new items are rendered per incremental batch as the user scrolls beyond the initial render, balancing smoothness (smaller batches = less jank per frame) against how quickly new content appears (larger batches = fewer visible blank gaps)."],
+["Explain updateCellsBatchingPeriod.","The delay (ms) between processing successive render batches, giving the JS thread breathing room between batches so scrolling doesn't stutter; increasing it trades a slightly slower content 'catch-up' for smoother scroll performance."],
+["Explain windowSize.","Defines how many viewport-heights worth of content to keep rendered above and below the visible area, expressed as a multiplier (default 21, meaning ~10 screens above/below plus the current one); lowering it reduces memory/CPU at the cost of more blank flashes during fast scrolls. <br/> <br/> windowSize FlatList की optimization property है। यह तय करती है कि current screen के आसपास कितनी items render करके रखनी हैं। बड़ा windowSize smooth scrolling देता है लेकिन memory ज़्यादा use करता है। छोटा windowSize memory बचाता है, लेकिन fast scrolling पर blank items दिखाई दे सकती हैं।"],
+["Explain removeClippedSubviews.","An Android-focused (historically buggy on iOS) optimization that detaches views which are fully outside the viewport from the native view hierarchy, reducing the number of views the native renderer has to manage — can improve memory/scroll perf but sometimes causes visual glitches, so it should be tested carefully. <br/> <br/> removeClippedSubviews FlatList की एक performance optimization prop है। जब इसे true करते हैं, तो screen से पूरी तरह बाहर की views native hierarchy से detach हो जाती हैं। इससे memory usage कम होती है और Android पर scrolling performance बेहतर हो सकती है। लेकिन कुछ apps में visual glitches आ सकते हैं, इसलिए production में use करने से पहले अच्छी तरह test करना चाहिए|"],
+["Explain getItemLayout.","Lets you tell FlatList the exact size/offset of each item up front (for fixed-height/width items), letting it skip async on-device measurement and jump directly to any offset (enabling instant `scrollToIndex`), which is one of the highest-leverage FlatList performance optimizations when item size is known. <br/> <br/> getItemLayout FlatList की performance optimization prop है। इसे तब use करते हैं जब सभी list items की height या width fixed हो। इसमें हम हर item का size और offset पहले से बता देते हैं, जिससे React Native को runtime पर items measure नहीं करने पड़ते। इससे scrolling और खासकर scrollToIndex() बहुत fast और efficient हो जाता है।"],
+["Explain keyExtractor.","A function returning a stable, unique string key per item, used by React's reconciliation/VirtualizedList to track item identity across re-renders and data changes; a poor or index-based key on reorderable/filterable data causes incorrect reuse/animation glitches."],
+["Explain extraData.","A prop you pass to force FlatList to re-render items when some piece of state affecting `renderItem` output changes but isn't part of the `data` array itself (since FlatList's internal PureComponent-like optimization otherwise wouldn't notice), e.g. a 'selected item id' held outside the list data. <br/> <br/>  extraData FlatList की एक prop है जो तब use होती है जब renderItem किसी ऐसी state पर depend करता है जो data array का हिस्सा नहीं होती। FlatList performance के लिए केवल data में बदलाव पर re-render करती है। इसलिए अगर selected item, theme या कोई external state बदलती है, तो उसे extraData में pass करते हैं ताकि FlatList items को दोबारा render कर सके।"],
+["Explain maintainVisibleContentPosition.","A prop that keeps the user's visual scroll position stable when content is inserted/removed above the current viewport (e.g., prepending older chat messages), preventing the jarring scroll-jump that would otherwise happen when offsets shift underneath the user."],
+["Explain CellRendererComponent.","Lets you override the wrapper component used for each rendered cell, giving control over cell-level behavior/styling (e.g., custom animations, accessibility grouping, or integrating with cell-recycling systems) instead of using FlatList's default cell wrapper."],
+["Explain onEndReached.","A callback fired when the user scrolls within `onEndReachedThreshold` of the list's end, the standard mechanism for implementing infinite scroll/pagination by triggering a fetch of the next page of data."],
+["Explain viewabilityConfig.","Configures the rules (percent visible, minimum view time, viewport) FlatList uses to determine which items count as 'viewable', paired with `onViewableItemsChanged` to drive things like autoplay-on-visible, impression analytics, or lazy image loading."]
+]},
+
+{title:"Native Modules", items:[
+["How do you create a custom native module?","Define a JS spec (TypeScript interface for Codegen in the New Architecture, or a plain JS object describing the bridge module in the legacy architecture), implement the native side (a Java/Kotlin class extending the module base with `@ReactMethod`s on Android, an Objective-C/Swift class conforming to `RCTBridgeModule`/exporting a TurboModule on iOS), register it with the package/module provider, then access it from JS via `NativeModules`/the generated TurboModule spec."],
+["Create a Contacts native module.","Expose a method (e.g., `getContacts(): Promise<Contact[]>`) that on Android queries `ContactsContract` via a `ContentResolver` and on iOS uses `CNContactStore` with an authorization request, mapping native contact records into a plain JS-serializable array/object and resolving/rejecting the JS promise, while declaring the appropriate `READ_CONTACTS`/`NSContactsUsageDescription` permissions."],
+["Create a Voice Recognition native module.","Wrap Android's `SpeechRecognizer`/`RecognitionListener` and iOS's `SFSpeechRecognizer`/`AVAudioEngine`, expose `startListening()`/`stopListening()` methods, and use an EventEmitter to stream partial/final transcription results and error events back to JS, handling microphone/speech permission requests on both platforms."],
+["Create a GPS native module.","Use Android's `FusedLocationProviderClient` and iOS's `CLLocationManager`, exposing `getCurrentLocation()` (promise-based single fetch) and `watchPosition()` (event-emitter based continuous updates), handling runtime location permission prompts and background-location entitlements as needed."],
+["Create a BLE native module.","Wrap `BluetoothAdapter`/`BluetoothLeScanner`/`BluetoothGatt` on Android and `CBCentralManager`/`CBPeripheral` on iOS, exposing scan/connect/read/write/notify methods and emitting connection-state and characteristic-update events to JS, while handling platform Bluetooth permission and state (powered on/off) checks."],
+["Create a Camera native module.","Wrap `CameraX`/Camera2 on Android and `AVCaptureSession` on iOS (or more commonly integrate an existing library) to expose `takePicture()`/`startRecording()` methods, manage camera permission and lifecycle (start/stop session on app foreground/background), and return captured media file URIs to JS."],
+["Create a Battery native module.","Use `BatteryManager`/registering an `Intent.ACTION_BATTERY_CHANGED` receiver on Android and `UIDevice.current.batteryLevel`/`batteryState` plus `NotificationCenter` battery notifications on iOS, exposing a `getBatteryLevel()` promise and an event emitter for level/charging-state changes."],
+["Create an NFC native module.","Wrap Android's `NfcAdapter`/`Tag`/`Ndef` APIs and iOS's `CoreNFC` (`NFCNDEFReaderSession`), exposing methods to start/stop a scan session and emitting tag-discovered events with parsed NDEF payloads back to JS; note iOS NFC reading has stricter entitlement and foreground-only constraints."],
+["Create a Biometric native module.","Wrap Android's `BiometricPrompt` and iOS's `LocalAuthentication` (`LAContext`/Face ID/Touch ID), exposing an `authenticate(reason)` promise that resolves/rejects based on the OS biometric prompt result, and exposing a capability-check method so JS can conditionally show biometric login options."],
+["Explain EventEmitter in native modules.","A pattern (`RCTEventEmitter` on iOS, extending `ReactContextBaseJavaModule` + `DeviceEventManagerModule.RCTDeviceEventEmitter` on Android, or `NativeEventEmitter` wrapping a native module on the JS side) for pushing asynchronous, potentially repeated events from native code to JS (e.g., sensor updates, connection state changes) outside the request/response promise model, which JS subscribes to via `addListener`/`removeListener`."]
+]},
+
+{title:"Security", items:[
+["How do you secure a React Native application?","Layer defenses: store secrets in Keychain/Keystore (never AsyncStorage/plain JS), enforce SSL/certificate pinning, obfuscate/minify JS bundles (Hermes bytecode helps), disable debugging/inspector in release builds, validate all inputs server-side, implement jailbreak/root detection where warranted, use short-lived tokens with refresh rotation, and keep dependencies patched against known CVEs."],
+["Explain MMKV.","A fast key-value storage library (originally from WeChat) used in RN as a high-performance alternative to AsyncStorage, backed by memory-mapped files with synchronous access via JSI, supporting optional encryption — useful for frequently-read small data like tokens, settings, or cached flags."],
+["Explain iOS Keychain.","Apple's secure, encrypted system storage for small sensitive items (passwords, tokens, keys), backed by hardware-level encryption and access-control policies (e.g., biometric-gated access, per-app isolation), and persisted independently of app uninstall in some configurations — the correct place to store auth tokens on iOS."],
+["Explain Android Keystore.","A system service that stores cryptographic keys in a container that's difficult to extract from the device (backed by hardware-backed TEE/StrongBox when available), letting apps perform crypto operations (encrypt/decrypt/sign) with the key material without ever directly exposing the raw key to app code."],
+["How do you securely store JWT tokens?","Store access/refresh tokens in Keychain (iOS) / encrypted Keystore-backed storage (Android) — e.g., via `react-native-keychain` — rather than AsyncStorage or JS memory-persisted state; use short-lived access tokens with silent refresh, invalidate refresh tokens on logout/server-side revocation, and never log tokens or embed them in URLs."],
+["Explain SSL Pinning.","A technique where the app hardcodes/validates the server's expected TLS certificate (or its public key) rather than trusting any certificate signed by a trusted CA, preventing man-in-the-middle attacks even if an attacker installs a rogue trusted root certificate on the device (e.g., via a proxy tool)."],
+["Explain Certificate Pinning.","The broader technique of pinning the entire certificate (vs. just its public key) so the app rejects TLS connections unless the server presents that exact certificate; more brittle than public-key pinning since it breaks on every certificate renewal/rotation."],
+["Explain Public Key Pinning.","Pinning only the certificate's public key rather than the whole certificate, so the pin survives certificate renewal as long as the key pair is reused, offering the security benefit of pinning with less operational fragility than full-certificate pinning."],
+["Explain Root Detection.","Techniques to detect whether an Android device has been rooted (checking for su binaries, root-management apps, unusual system properties, or writable system partitions), used to optionally restrict sensitive functionality (e.g., banking features) on compromised devices, though determined attackers can often bypass these checks."],
+["Explain Jailbreak Detection.","The iOS equivalent: checking for jailbreak artifacts (unusual file paths like Cydia, ability to write outside the sandbox, suspicious dynamic libraries), used similarly to gate sensitive features, again with the caveat that it's a deterrent rather than a hard guarantee."],
+["Explain API Security.","Practices such as using HTTPS everywhere, short-lived scoped tokens, request signing/HMAC where appropriate, rate limiting, server-side authorization checks (never trusting client-supplied roles/IDs), input validation/sanitization on the backend, and rotating/segmenting API keys — with the client treated as untrusted regardless of RN-side hardening."]
+]},
+
+{title:"Build Optimization", items:[
+["How do you reduce Android APK/AAB size?","Enable Hermes (smaller bytecode + smaller engine than JSC on Android in many configs), enable ProGuard/R8 code shrinking and resource shrinking, build an AAB instead of a universal APK so Play delivers per-device splits, enable `enableSeparateBuildPerCPUArchitecture`/ABI splits, strip unused native libraries/architectures, compress/optimize images, and remove unused dependencies/assets."],
+["How do you reduce iOS IPA size?","Enable Bitcode-free/thin builds appropriate to distribution, strip unused architectures and debug symbols in release, enable App Thinning via App Store Connect, compress image assets (use asset catalogs, WebP where supported), remove unused localizations/fonts, and audit third-party frameworks for size (dynamic frameworks add overhead vs. static linking)."],
+["Explain Hermes in depth.","Hermes is an open-source JS engine built by Meta specifically optimized for React Native's mobile constraints: it precompiles JS into compact bytecode ahead of time (rather than parsing/JIT-compiling JS text on-device), uses a smaller memory footprint, and has a garbage collector tuned for app-like usage patterns, together significantly improving cold-start time (TTI) and reducing memory usage compared to JavaScriptCore's JIT approach on mobile."],
+["How does Hermes improve startup time?","Because JS is compiled to bytecode at build time, the app skips on-device parsing and (typically) JIT compilation at launch — it just loads and interprets bytecode directly, cutting the CPU-heavy parse/compile step out of the critical startup path, which is the largest single win Hermes provides."],
+["Explain Hermes bytecode.","A compact, custom instruction format that the Hermes compiler emits ahead-of-time from JS source; it's what actually ships in release builds (a `.hbc` file bundled into the app), and it's interpreted by Hermes's bytecode VM at runtime instead of re-parsing raw JavaScript text on every launch."],
+["Explain Garbage Collection in Hermes.","Hermes uses a generational garbage collector (Hades, a concurrent/incremental collector, in recent versions) tuned for mobile: it aims to minimize GC pause times that would otherwise cause dropped frames, by doing much of its collection work incrementally/concurrently with the mutator rather than large stop-the-world pauses."]
+]},
+
+{title:"Choosing Technologies", items:[
+["How do you choose the best NPM library?","Evaluate maintenance activity (recent commits/releases), open issue/PR responsiveness, weekly download count and dependent count as popularity signals, bundle size impact, TypeScript support, New Architecture (TurboModule/Fabric) compatibility if relevant, license compatibility, and whether the maintainers have a track record — then prototype a spike before committing for anything core to the app."],
+["How do you choose a React Native version?","Prefer the latest stable minor within the current major unless blocked by a specific dependency incompatibility; check the official upgrade helper/diff for breaking changes, review release notes for New Architecture readiness, and weigh team bandwidth for testing against the benefit of new features/perf improvements — avoid skipping many majors at once since incremental upgrades are far less risky."],
+["How do you decide between Expo and React Native CLI?","Choose Expo (managed workflow / EAS) for faster iteration, OTA updates, and less native-code maintenance when the app's needs fit within Expo's SDK (or can use config plugins/dev client for the rest); choose bare React Native CLI when you need deep custom native code, exotic native SDKs without Expo modules, or full control over native build configuration — Expo's 'bare workflow' and dev client have narrowed this gap significantly, so it's increasingly a spectrum rather than a binary choice."]
+]},
+
+{title:"Debugging", items:[
+["How do you debug Release Build issues?","Since release builds strip most dev warnings/dev-menu tooling and often minify JS, rely on production-safe tools: symbolicate crash stack traces (Hermes source maps), integrate Crashlytics/Sentry for crash and JS-error reporting, add structured remote logging for key flows, and reproduce with a release-mode build locally (not just dev mode) since some bugs (like YellowBox-hidden warnings or perf issues) only appear in release."],
+["How do you debug Android crashes?","Pull and symbolicate native crash logs via `adb logcat`/Android Studio's Logcat, use Crashlytics for aggregated native+JS crash reports with de-obfuscated (ProGuard mapping file) stack traces, and reproduce with a debug-signed release build to get more verbose logs when a bug only manifests in release."],
+["How do you debug iOS crashes?","Use Xcode's device console/Organizer for crash logs, symbolicate `.crash`/`.ips` files against the app's `.dSYM`, integrate Crashlytics/Sentry for aggregated reporting, and check for common native-crash sources like main-thread violations, force-unwraps, and memory issues via Instruments (Zombies/Leaks templates)."],
+["How do you use Flipper?","Flipper is a desktop debugging platform that connects to a running RN app to inspect the layout/view hierarchy, network requests, Redux/AsyncStorage state, logs, and crash reports, and supports custom plugins — historically the default debugging companion for RN, though newer RN versions have shifted toward the built-in React Native DevTools with Hermes."],
+["How do you use Firebase Crashlytics?","Integrate the Crashlytics SDK (native + `@react-native-firebase/crashlytics` for JS), which automatically captures native crashes and lets you manually log non-fatal JS errors/exceptions and custom keys/breadcrumbs, uploading symbol files (dSYMs/ProGuard mappings) so the Firebase console shows de-obfuscated, de-duplicated crash groups with trends over time."],
+["How do you use Sentry?","Install the Sentry RN SDK, initialize it with your DSN at app startup, and it auto-captures unhandled JS exceptions, native crashes, and (optionally) performance traces/breadcrumbs; you upload source maps/dSYMs during CI so stack traces are readable, and use `Sentry.captureException`/breadcrumbs for manual error/context reporting."],
+["How do you identify memory leaks?","Use Xcode Instruments (Leaks/Allocations) or Android Studio's Memory Profiler to watch heap growth over repeated navigation cycles, look for retained listeners/timers/subscriptions not cleaned up in `useEffect` cleanup functions, check for closures capturing large objects, and use Hermes's heap snapshot/sampling profiler for JS-side leaks (e.g., growing arrays, uncleared caches, detached event emitters)."]
+]},
+
+{title:"CI/CD", items:[
+["Explain Fastlane.","A Ruby-based automation toolkit for mobile release workflows — building, code signing, running tests, generating screenshots, and uploading builds to TestFlight/Play Store/Firebase App Distribution — typically driven by a `Fastfile` defining 'lanes' (named pipelines) that CI systems invoke."],
+["Explain GitHub Actions.","GitHub's built-in CI/CD platform, configured via YAML workflow files triggered by repo events (push, PR, tag, schedule), running jobs on hosted or self-hosted runners — commonly used in RN projects to run lint/tests on PRs and to trigger Fastlane/EAS builds on release branches or tags."],
+["Explain Azure DevOps.","Microsoft's CI/CD and project management suite, offering Pipelines (YAML or classic UI-based build/release pipelines), Repos, Boards, and Artifacts — used in enterprise RN projects that already standardize on the Microsoft/Azure ecosystem for build agents, approvals, and release gates."],
+["Explain Bitrise.","A mobile-focused CI/CD SaaS with a large marketplace of pre-built 'steps' for common mobile tasks (code signing, testing, store deployment), a visual workflow editor, and hosted Mac/Linux build machines — popular for RN because of first-class mobile tooling out of the box versus general-purpose CI systems."],
+["Explain Codemagic.","Another mobile-focused CI/CD platform with strong React Native/Flutter support, YAML or UI-configured workflows, built-in code signing management, and native integration with store publishing (Play Store, App Store, TestFlight) plus Slack/other notification hooks."],
+["Explain Expo EAS.","Expo Application Services: cloud build (`eas build`), submission (`eas submit`), and update (`eas update`) infrastructure tailored to Expo/RN apps, handling code signing credential management, building signed binaries for both platforms without requiring local Xcode/Android Studio setup, and shipping OTA JS updates."],
+["How do you automate Play Store deployment?","Use Fastlane's `supply` action (or Bitrise/Codemagic/EAS Submit equivalents) with a Google Play service-account JSON key to upload signed AAB builds to internal/alpha/beta/production tracks automatically from CI, often gated by version bump and changelog generation steps, with staged rollout percentages configured for production releases."],
+["How do you automate TestFlight deployment?","Use Fastlane's `pilot`/`upload_to_testflight` action (or EAS Submit) with App Store Connect API key authentication to upload signed IPA builds automatically from CI, optionally auto-submitting for external beta review and notifying testers, integrated with `match` for automated code-signing certificate/profile management."]
+]},
+
+{title:"OTA", items:[
+["What is OTA Update?","Over-The-Air update: shipping a new JS bundle (and assets) directly to installed apps without going through app-store binary review, so users get bug fixes/feature changes on next app launch/resume instead of waiting for a store update rollout."],
+["Explain Expo Updates.","Expo's OTA mechanism (`expo-updates`) that fetches and caches new JS bundles from Expo's (or a self-hosted) update server, verifying them against the running app's runtime version before applying, with configurable update-check strategies (on load, on resume) and rollback support."],
+["Explain EAS Update.","The current, actively maintained Expo OTA service built on top of `expo-updates`, offering branches/channels mapped to build profiles, instant rollbacks, and rollout percentages, letting teams target specific binary versions with compatible JS updates while keeping native-code changes gated behind normal store review."],
+["Explain CodePush.","Microsoft's App Center CodePush service (now largely being sunset/migrated) provided similar OTA JS/asset delivery for RN apps with staged rollout and rollback, integrated via the `react-native-code-push` SDK; many teams have migrated to EAS Update or self-hosted alternatives as App Center winds down."],
+["What can OTA update?","JavaScript bundle changes, bug fixes in JS logic, UI/style tweaks, asset changes (images, JSON config), and any pure-JS dependency updates — essentially anything that doesn't require new native code or a new native module."],
+["What cannot OTA update?","Native code changes (new/updated native modules, changed native permissions/entitlements, native SDK version bumps), changes to `Info.plist`/`AndroidManifest.xml`, and anything requiring a new compiled binary — those require a full app-store submission and review cycle. Also, App Store/Play Store policies restrict OTA from being used to change core app functionality/circumvent review."],
+["How do you implement OTA updates?","Pick a provider (EAS Update, self-hosted CodePush-alternative, or custom S3+CDN solution using `react-native-update`/similar), configure the app to check for and download updates on a defined trigger (launch/resume/interval), version-gate updates against a native 'runtime version' so incompatible native binaries don't receive JS that assumes new native APIs, and roll out gradually with the ability to instantly roll back if crash rates spike."]
+]},
+
+{title:"Latest RN", items:[
+["Explain the latest React Native version.","React Native's recent releases have focused on making the New Architecture (Fabric + TurboModules + Bridgeless) the default for new projects, improving Hermes performance, refining Codegen ergonomics, and continuing the deprecation path of the legacy bridge — check the official React Native release notes/blog for the exact current version number, since this changes frequently and should be verified rather than assumed at interview or build time."],
+["Should we always upgrade React Native?","No — weigh the benefit (perf, security patches, new APIs, continued community/library support) against migration cost (breaking native changes, third-party library compatibility, QA effort). A reasonable policy is staying within 1–2 minor versions of latest and doing planned major upgrades on a cadence rather than immediately chasing every release, using the upgrade helper diff to scope effort first."],
+["What are the new features in the latest version?","Recent RN cycles have generally included: New Architecture as default, Bridgeless mode rollout, improved Hermes debugging/DevTools (replacing Flipper as the primary debugger), Android edge-to-edge support, precompiled iOS dependencies (build time improvements), and continued Codegen/TurboModule ergonomics work — verify specifics against the current release notes since this list shifts every release."]
+]},
+
+{title:"JavaScript", items:[
+["What is Hoisting?","JS engines conceptually move variable and function declarations to the top of their scope during compilation before execution — `var` declarations and function declarations are hoisted (with `var` initialized to `undefined`, functions fully usable), while `let`/`const` are hoisted but left in a 'temporal dead zone' until their declaration line, throwing a ReferenceError if accessed earlier."],
+["Are Arrow Functions hoisted?","The variable holding an arrow function is hoisted according to how it's declared (`var`/`let`/`const`), but the function assignment itself is not — so a `const fn = () => {}` cannot be called before its declaration line, unlike a plain hoisted function declaration."],
+["Explain Function Declaration vs Function Expression.","A function declaration (`function foo(){}`) is fully hoisted and callable anywhere in its scope, including before its textual position. A function expression (`const foo = function(){}` or an arrow function) is only assigned at the point of execution, so calling it earlier throws (or is undefined, if `var`-hoisted without initialization)."],
+["Explain the Event Loop.","The runtime mechanism that lets a single-threaded JS engine handle asynchronous operations: synchronous code runs on the call stack to completion, then the event loop repeatedly checks whether the stack is empty and, if so, pulls the next task from the microtask queue (fully drained first) then the macrotask/callback queue, executing them one at a time."],
+["Explain Call Stack.","A LIFO structure tracking function invocation frames; calling a function pushes a frame, returning pops it — a function that never returns (infinite/too-deep recursion) causes a stack overflow, and the call stack must be empty before the event loop processes queued callbacks."],
+["Explain Heap Memory.","The largely unstructured region of memory where objects, arrays, closures, and other reference-type values are allocated; the garbage collector periodically scans it to reclaim memory no longer reachable from any active reference, unlike the stack's automatic frame-based cleanup."],
+["Explain Web APIs.","Runtime-provided (not part of core JS language) APIs like `setTimeout`, `fetch`, DOM APIs on web, or their RN-equivalents (native modules), which run outside the JS call stack and report back into the JS queue via callbacks/promises once their async work completes."],
+["Explain Callback Queue.","(Also called the macrotask/task queue) Holds callbacks from completed macrotasks like `setTimeout`, `setInterval`, and I/O events, waiting to be pushed onto the call stack — processed one task per event-loop tick, after the microtask queue is fully drained."],
+["Explain Microtask Queue.","Holds higher-priority callbacks (Promise `.then`/`.catch`/`.finally`, `queueMicrotask`) which are fully drained after every single synchronous execution/macrotask completes and before the next macrotask runs, meaning many chained promise resolutions can starve macrotasks if they keep enqueueing more microtasks."],
+["Explain Macrotask Queue.","The queue for tasks like timers, I/O callbacks, and UI rendering steps (in browser contexts); only one macrotask is processed per event-loop iteration, with the microtask queue drained completely in between each one."],
+["Explain async/await internally.","Syntactic sugar over Promises and generators: an `async` function always returns a Promise, and `await` pauses the function's execution (without blocking the thread) until the awaited Promise settles, internally implemented via the engine suspending/resuming the function's continuation, which is scheduled onto the microtask queue."],
+["Explain Promises internally.","A Promise is a state machine (pending → fulfilled/rejected) wrapping an eventual value; `.then` callbacks are queued as microtasks to run once the promise settles, and chaining works because `.then` always returns a new Promise, letting engines and combinators like `Promise.all` compose asynchronous flows without deeply nested callbacks."]
+]},
+
+{title:"State Management", items:[
+["Context API vs Redux.","Context is built into React and great for low-frequency, broadly-shared values (theme, auth, locale) but any Context value change re-renders all consumers, making it a poor fit for high-frequency, granular state without extra memoization work. Redux (or similar external stores) provides a single predictable store, middleware for side effects, time-travel debugging, and fine-grained subscriptions via selectors, better suited to complex, frequently-updated, cross-cutting app state."],
+["Redux vs Zustand.","Redux enforces a strict unidirectional pattern (actions/reducers/immutability, often with Redux Toolkit to reduce boilerplate) and has a mature devtools/middleware ecosystem, well suited to large teams needing structure and traceability. Zustand is a minimal, hook-based store with far less boilerplate, direct mutation-style updates (via Immer internally if desired), and selective re-rendering out of the box, favored for small-to-medium apps or teams wanting less ceremony."],
+["RTK Query vs React Query.","Both provide declarative data-fetching/caching hooks with request deduplication, caching, background refetching, and mutation handling. RTK Query is tightly integrated with Redux Toolkit's store (useful if you're already in the Redux ecosystem), while React Query (TanStack Query) is store-agnostic, has a larger standalone ecosystem/adoption, and is often preferred when the app isn't otherwise using Redux."],
+["When should you use Context API?","For state that changes infrequently and needs to be broadly available (theme, current user/auth, feature flags, locale) where prop drilling would be annoying but performance-sensitive high-frequency updates aren't a concern; combine with `useMemo`/splitting contexts to limit re-render blast radius if needed."],
+["When should you use Redux?","When the app has complex, deeply cross-cutting state shared by many disconnected feature areas, needs strong debugging/traceability (time-travel, action logs), benefits from middleware (logging, sagas/thunks for complex async flows), or when a large team needs an enforced, consistent state-management convention."],
+["When should you use Zustand?","For small-to-mid-size apps or isolated feature state where you want global state without Redux's boilerplate and provider nesting, when the team values simplicity and direct API design over strict architectural enforcement, or as a lightweight complement alongside React Query for server state."]
+]},
+
+{title:"Testing", items:[
+["What is Jest?","A JavaScript test runner/framework (used as RN's default) providing test structuring (`describe`/`it`), assertions (`expect`), built-in mocking (`jest.fn`, module mocks), snapshot testing, and code coverage reporting, tightly integrated with React Native's default project setup via `jest-react-native`/preset configs."],
+["What is React Native Testing Library?","A testing utility built on top of `@testing-library/react` philosophy, encouraging tests that interact with components the way a user would (finding elements by text/role/label rather than internal implementation details/instance state), improving test resilience to refactors."],
+["Difference between getBy, queryBy, and findBy.","`getBy*` throws immediately if no match is found (use when you expect the element to exist synchronously); `queryBy*` returns `null` instead of throwing (use to assert something is absent); `findBy*` returns a Promise and retries until timeout (use for elements that appear asynchronously, e.g., after a fetch)."],
+["Difference between fireEvent and userEvent.","`fireEvent` dispatches a single low-level DOM/RN event directly (e.g., one `press` event), while `userEvent` (where available/ported to RN testing contexts) simulates a fuller, more realistic sequence of interactions a real user would trigger (e.g., focus, keydown, change, blur for typing), catching more real-world bugs at the cost of being slightly slower/more verbose."],
+["What is waitFor()?","A utility that repeatedly retries a callback/assertion until it passes or a timeout is reached, used to wait for asynchronous UI changes (e.g., state updates after a promise resolves) without resorting to arbitrary fixed `setTimeout` delays in tests."],
+["What is act()?","A React testing utility that ensures all state updates, effects, and re-renders triggered by a piece of code are flushed and applied before assertions run, preventing 'not wrapped in act()' warnings and flaky tests caused by asserting against a UI that hasn't finished updating."],
+["How do you mock APIs?","Intercept network calls using tools like `jest.mock` on the fetch/axios module, MSW (Mock Service Worker) for realistic request interception, or manually mocking a data-layer module, returning deterministic fixture responses so tests are fast, offline, and not flaky due to real network conditions."],
+["How do you mock native modules?","Use Jest's module mocking (`jest.mock('react-native-module-name', () => ({...}))`) or the RN preset's built-in mocks for core native modules, providing fake implementations of native methods so tests can run in a plain Node/JS environment without an actual device/simulator."],
+["How do you test FlatList?","Render the component with Testing Library, query for rendered item content/text, and use utilities like `fireEvent.scroll` or trigger `onEndReached` directly to test pagination logic; for virtualization-specific behavior, focus tests on the data/rendering logic rather than trying to assert on real native scroll physics, which isn't meaningfully testable in a JS test environment."],
+["How do you test custom hooks?","Use `renderHook` from React Testing Library (or `@testing-library/react-hooks` historically) to mount a hook in a minimal test harness component, then assert on the returned values/act on returned functions and re-render to observe updated hook state, without needing a full component tree."],
+["Explain Snapshot Testing.","Captures a serialized representation of a component's rendered output on first run and compares future test runs against that saved snapshot, flagging any difference for review — useful for catching unintended UI changes, but can become noisy/low-signal if snapshots are large or updated carelessly ('just update the snapshot') without real review."],
+["Explain Unit Testing vs Integration Testing vs E2E Testing.","Unit tests verify a single function/component in isolation (mocking dependencies) for fast, precise feedback. Integration tests verify multiple units working together (e.g., a form component plus its validation logic and a mocked API) closer to real usage. End-to-end (E2E) tests run against the real (or near-real) compiled app on a device/simulator, exercising full user flows including native code, at the cost of being slower and more brittle."],
+["Explain Detox.","A gray-box E2E testing framework built specifically for React Native, which synchronizes with the app's native thread/animations/network activity (reducing the flakiness common in E2E testing) to run real user-flow tests against actual compiled iOS/Android builds in CI."]
+]},
+
+{title:"AI Tools", items:[
+["Cursor","An AI-native code editor (a VS Code fork) with deeply integrated AI chat, inline edit, and multi-file agentic code generation/refactoring built around large-context codebase understanding, popular for its fast 'tab-complete the whole edit' predictive editing experience."],
+["Claude Code","Anthropic's agentic coding tool that lets developers delegate coding tasks to Claude directly from the terminal, desktop app, or IDE — it can read/edit files, run commands, use MCP-connected tools, and carry out multi-step engineering tasks (refactors, debugging, test writing) with a human reviewing/approving along the way."],
+["OpenAI Codex","OpenAI's coding-focused agent/model offering (branding has evolved over time to refer to OpenAI's agentic coding product), used for code generation, explanation, and increasingly autonomous multi-step coding tasks integrated into IDEs and CLI tools."],
+["GitHub Copilot","GitHub's AI pair-programmer, offering inline code completion, chat-based Q&A/refactoring inside supported IDEs, and (in its newer 'agent'/workspace modes) more autonomous multi-file task execution, tightly integrated with GitHub repos, PRs, and issues."],
+["Anti-Gravity","Referring to Google's 'Antigravity', an agentic AI development environment/IDE from Google positioned around autonomous coding agents working across a codebase with strong Gemini-model integration — check current docs, since branding/capabilities in this fast-moving space change often."],
+["Windsurf","An AI-native IDE (from Codeium) featuring 'Cascade', an agentic flow that can autonomously plan and execute multi-step coding tasks across a codebase with contextual awareness, competing directly with Cursor in the AI-first editor space."],
+["Continue.dev","An open-source AI coding assistant extension for VS Code/JetBrains that lets developers plug in their own choice of LLM (including local models) for chat, autocomplete, and codebase-aware edits, appealing to teams wanting model flexibility/self-hosting over a single vendor's bundled model."],
+["Cline","An open-source autonomous coding agent (VS Code extension) that can read/write files, run terminal commands, and iterate against a task with human approval checkpoints, notable for being model-agnostic (works with Claude, GPT, local models, etc.) and fully transparent/open-source."],
+["Roo Code","A community fork/evolution of the Cline lineage of open-source autonomous coding agents, adding customizable 'modes' (e.g., architect vs coder personas) and extended tool/automation capabilities within the same VS Code-agent paradigm."],
+["Zed AI","AI features built into the Zed editor (a high-performance, Rust-based collaborative code editor), offering inline AI assistance and chat integrated tightly with Zed's low-latency, native editing experience."],
+["How do you choose the best AI coding assistant?","Weigh: how well it understands your whole codebase (context window/indexing quality) vs. just the open file, whether it supports agentic multi-file/multi-step execution or just autocomplete/chat, model choice flexibility, data privacy/on-prem requirements for your org, IDE/editor fit with your team's existing workflow, and cost — often the right answer is combining a fast autocomplete tool with a separate agentic tool for larger tasks rather than expecting one tool to do everything well."]
+]},
+
+{title:"AI App", items:[
+["How do you build an AI Assistant using Gemini APIs?","Call the Gemini API (via REST or the official SDK) from a secure backend (never embedding the API key directly in the RN app), send the conversation history plus the user's new message, optionally provide function/tool declarations for structured actions, stream or return the model's response, and render it in your chat UI while persisting conversation state server-side or locally as needed."],
+["How do you implement streaming responses?","Use a streaming-compatible endpoint (SSE or chunked HTTP) from the backend, consume it in RN via `fetch` with a readable stream reader (or a library like `react-native-sse`/`eventsource`, since RN's fetch streaming support has historically been limited and sometimes needs a polyfill), and progressively append received text chunks to the UI state as they arrive to render a token-by-token typing effect."],
+["How do you implement Speech-to-Text?","Use a native module wrapping platform speech APIs (`SFSpeechRecognizer`/Android `SpeechRecognizer`) for on-device/quick recognition, or stream captured audio to a cloud STT API (Google Speech-to-Text, Whisper API, etc.) for higher accuracy/language coverage, handling microphone permissions and audio session configuration on both platforms."],
+["How do you implement Text-to-Speech?","Use platform TTS APIs (`AVSpeechSynthesizer` on iOS, Android's `TextToSpeech` class) via a native module or an existing RN wrapper library, or call a cloud TTS API for higher-quality voices and stream/play the returned audio using an audio-playback library."],
+["How do you implement Image Analysis?","Send captured/selected images (base64 or multipart upload) to a vision-capable model/API (e.g., a multimodal LLM endpoint or a dedicated vision API), handle image compression/resizing client-side first to reduce payload size and latency, and render the model's structured response (labels, descriptions, extracted data) in the UI."],
+["How do you implement OCR?","Use an on-device ML Kit/Vision framework text-recognizer native module for fast offline extraction, or send the image to a cloud OCR/vision-LLM API for more robust handling of varied fonts/layouts/languages, post-processing the raw extracted text as needed for your use case (e.g., parsing structured fields from a receipt)."],
+["How do you implement RAG?","Chunk and embed your knowledge base (via an embeddings API) into a vector store (Pinecone, pgvector, etc.) on the backend, on each user query embed the query and retrieve the top-k most relevant chunks, then inject those chunks as context into the LLM prompt so it can ground its answer in retrieved, up-to-date, domain-specific information rather than only its training data."],
+["How do you implement Conversation Memory?","Persist conversation turns (locally via storage/DB for short-term context, or server-side for cross-device continuity), and for long conversations either send a sliding window of recent turns, summarize older turns into a compact running summary injected as context, or store retrievable memory items in a vector store for RAG-style recall of relevant past context."],
+["How do you implement Function Calling?","Define structured tool/function schemas (name, description, parameters) passed to the model API; when the model decides to invoke one, parse its structured function-call response, execute the corresponding real function/API call in your app/backend, then send the result back to the model so it can incorporate it into its final natural-language response."],
+["How do you secure AI API Keys?","Never embed provider API keys in the RN app bundle (they can be extracted); route all model calls through your own backend which holds the key server-side, apply per-user rate limiting/auth on that backend endpoint, and rotate keys if any leak is suspected — the same principle as securing any other third-party API credential."]
+]},
+
+{title:"Bonus", items:[
+["React Compiler (Forget Compiler)","An automatic build-time compiler for React that analyzes component code and inserts memoization (effectively the equivalent of manual `useMemo`/`useCallback`/`React.memo`) automatically, so developers can write straightforward code and get fine-grained re-render optimization without manually managing dependency arrays and memo boundaries."],
+["Metro Bundler","React Native's default JavaScript bundler: it resolves the module dependency graph starting from an entry file, transforms code (via Babel), and packages everything into one or more JS bundles, with fast incremental rebuilds/HMR during development via its own caching and file-watching architecture (distinct from Webpack's ecosystem/plugin model)."],
+["Babel Compilation Pipeline","Babel parses JS/TS/JSX source into an AST, applies a configured set of plugins/presets to transform that AST (e.g., transpiling modern syntax and JSX into plain JS, applying the React Compiler or Reanimated's babel plugin), then generates transformed source code from the modified AST — RN's `babel.config.js` controls this pipeline."],
+["Bundle Splitting","Dividing the JS bundle into multiple smaller chunks (e.g., per-route/per-feature) loaded on demand rather than one monolithic bundle, reducing initial load/parse time — historically harder in RN than web due to Metro's single-bundle-by-default model, but achievable via dynamic `import()`/RAM bundles or newer Metro features."],
+["Tree Shaking","Eliminating unused exports/code paths from the final bundle during the build, relying on static analysis of ES module imports/exports; effectiveness depends on how well a library is authored (side-effect-free, ESM-friendly) and how well the bundler's dead-code elimination understands the dependency graph."],
+["Memory Leak Detection","(See Debugging section) Using native memory profilers (Instruments/Android Profiler) plus JS heap snapshots to spot objects/listeners that should have been garbage collected but remain referenced, typically due to un-cleaned subscriptions, timers, or closures held by long-lived objects."],
+["JS FPS vs UI FPS","JS FPS measures how many times per second the JS thread can process a frame's worth of work (state updates, callbacks); UI FPS measures how smoothly the native UI thread is actually painting frames. The two can diverge — JS-thread jank (dropped JS FPS) can still leave native-driven animations (Reanimated/`useNativeDriver`) running at a smooth 60 UI FPS since they don't depend on JS per frame."],
+["React Navigation Deep Linking","Configuring a linking config that maps URL patterns to specific screens/params in a React Navigation navigator, so tapping an external link (or a push notification) opens the app directly to the relevant screen with the right params pre-populated, rather than always landing on the home screen."],
+["Universal Links","iOS's (and Android App Links' equivalent) mechanism for associating a web domain with your app via a signed association file, so tapping a regular `https://` link opens your native app directly (if installed) instead of a browser, providing a more seamless and spoof-resistant deep-linking experience than custom URL schemes."],
+["Push Notifications","Implemented via platform services (APNs on iOS, FCM on Android) wrapped by a library (Firebase Messaging, Notifee, or Expo Notifications), requiring device token registration, permission requests, a backend to send targeted/broadcast pushes, and handling for foreground/background/killed-app notification receipt and tap-to-open deep linking."],
+["Background Tasks","Mechanisms (`BGTaskScheduler`/background fetch on iOS, `WorkManager`/foreground services on Android) that let limited work continue running when the app isn't in the foreground, subject to strict OS-imposed time/frequency/battery constraints that are considerably stricter on iOS than Android."],
+["Headless JS","An Android-only RN API that lets JS tasks run in the background without any UI/activity present (e.g., to react to a push notification or process data on a schedule), registered similarly to a normal RN app but invoked by native code outside the normal component-rendering lifecycle."],
+["WebSockets","A persistent, full-duplex TCP-based connection allowing real-time bidirectional messaging between client and server (used for chat, live updates, multiplayer) — in RN, accessed via the standard `WebSocket` global, requiring manual handling of reconnect/backoff logic since the platform doesn't provide this out of the box."],
+["Server-Sent Events (SSE)","A one-way (server→client) persistent HTTP connection standard for streaming updates/events to the client, simpler than WebSockets for use cases needing only server-to-client push (like streaming LLM tokens), though RN's native support/polyfill maturity for `EventSource` is weaker than on web, often requiring a library or manual fetch-stream parsing."],
+["Accessibility (a11y)","Ensuring the app is usable via screen readers (VoiceOver/TalkBack) and assistive tech by setting `accessible`, `accessibilityLabel`, `accessibilityRole`, and `accessibilityState` props appropriately, ensuring sufficient color contrast and touch target sizes, supporting dynamic font scaling, and testing with the actual screen reader enabled rather than assuming default behavior is sufficient."],
+["Internationalization (i18n)","Externalizing all user-facing strings into locale resource files (via libraries like `i18next`/`react-intl`), handling pluralization/date/number/currency formatting per-locale, supporting RTL layouts (`I18nManager`), and detecting/allowing override of the device's preferred locale."],
+["Feature Flags","Runtime-toggleable switches (via a remote config service or a dedicated feature-flag platform like LaunchDarkly/Unleash) that let teams gate new functionality behind a flag, enabling gradual rollouts, A/B testing, and instant kill-switches without needing a new app-store release."],
+["Firebase Remote Config","A Firebase service for delivering dynamic, remotely-updatable key-value configuration to app instances (with optional user-segment targeting/A-B experiment support), letting you change behavior/copy/feature flags without shipping a new build, subject to a fetch/activate lifecycle in the app."],
+["Analytics (GA4, Firebase, Mixpanel)","Instrumenting the app to log structured events (screen views, taps, conversions) to an analytics backend for funnel analysis, retention tracking, and A/B test measurement; GA4/Firebase Analytics integrate natively with the Firebase/Google ecosystem, while Mixpanel/Amplitude are often preferred for more flexible, product-led event-based analysis and cohorting."],
+["Monorepo (Nx/Turborepo)","Housing multiple related packages/apps (e.g., a RN app, a web app, and shared UI/business-logic packages) in a single repository, using tools like Nx or Turborepo to manage dependency graphs, cache/parallelize builds and tests, and enforce consistent tooling/versioning across packages — valuable for teams sharing significant code between mobile and web or across multiple mobile apps."],
+["Mobile System Design","At senior/lead level, interviewers expect you to reason about offline-first data sync and conflict resolution, caching/state architecture, navigation/module boundaries for a large app, performance budgets, push/notification architecture, security (token storage, pinning), and how you'd structure a codebase/CI pipeline for a multi-team app — treat it like backend system design but through the lens of client constraints (battery, memory, intermittent connectivity, app-store release cadence)."],
+["React Native Machine Coding Round","Live-coding rounds typically ask you to build a small but real feature end-to-end (e.g., a paginated list with search/filter, a form with validation, a mini chat UI) under time pressure, evaluating component structure, state management choices, handling of loading/error/empty states, and code cleanliness rather than exotic tricks — practice building small complete features quickly rather than only studying theory."],
+["TypeScript Advanced Concepts","Senior interviews often probe generics, conditional types, mapped types, utility types (`Partial`, `Pick`, `Omit`, `Record`), discriminated unions for modeling state machines/API responses, type narrowing, and how to type React props/hooks/navigation params precisely (e.g., typing React Navigation route params or a reducer's action union) to catch errors at compile time rather than runtime."],
+["Senior React Native Architecture Design Questions","Expect open-ended prompts like 'design the module/folder architecture for a 50-screen app with 5 teams', 'design an offline-first sync layer', or 'design a design-system/component-library strategy shared across apps' — strong answers cover feature-based folder structure, clear boundaries between UI/state/data layers, a chosen state-management and navigation strategy with justification, testing strategy, and a CI/CD and release process, tying each choice back to the stated team size/scale constraints rather than giving a generic answer."]
+]}
+];
+
+/* ============ RENDER ============ */
+const content = document.getElementById('content');
+const toc = document.getElementById('toc');
+let globalIndex = 0;
+const allItems = [];
+
+DATA.forEach((sec, sIdx) => {
+  const secId = 'sec-' + sIdx;
+  const section = document.createElement('section');
+  section.className = 'qsection';
+  section.id = secId;
+  const h2 = document.createElement('h2');
+  h2.textContent = sec.title;
+  section.appendChild(h2);
+
+  const tocLink = document.createElement('a');
+  tocLink.href = '#' + secId;
+  tocLink.innerHTML = '<span class="tnum">' + String(sIdx+1).padStart(2,'0') + '</span>' + sec.title;
+  toc.appendChild(tocLink);
+
+  sec.items.forEach(([q, a]) => {
+    globalIndex++;
+    const qa = document.createElement('div');
+    qa.className = 'qa';
+    qa.dataset.search = (q + ' ' + a).toLowerCase();
+    qa.innerHTML =
+      '<div class="q" onclick="this.parentElement.classList.toggle(\'open\')">' +
+        '<span class="idx">' + String(globalIndex).padStart(3,'0') + '</span>' +
+        '<span class="qtext">' + q + '</span>' +
+        '<span class="chev">▸</span>' +
+      '</div>' +
+      '<div class="a"><p>' + a + '</p></div>';
+    section.appendChild(qa);
+    allItems.push(qa);
+  });
+  content.appendChild(section);
+});
+
+document.getElementById('counter').textContent = allItems.length + ' / ' + allItems.length + ' shown';
+
+function filterQs(){
+  const term = document.getElementById('search').value.trim().toLowerCase();
+  let shown = 0;
+  allItems.forEach(el => {
+    const match = !term || el.dataset.search.includes(term);
+    el.classList.toggle('hidden', !match);
+    if(match){ shown++; if(term) el.classList.add('open'); else el.classList.remove('open'); }
+  });
+  document.getElementById('counter').textContent = shown + ' / ' + allItems.length + ' shown';
+  // hide empty sections
+  document.querySelectorAll('.qsection').forEach(sec=>{
+    const visible = sec.querySelectorAll('.qa:not(.hidden)').length;
+    sec.style.display = visible ? '' : 'none';
+  });
+}
+</script>
+</body>
+</html>
